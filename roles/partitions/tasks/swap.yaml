@@ -1,0 +1,22 @@
+---
+# tasks file for partitions
+
+- name: "Make swap on {{ swap_device }}"
+  ansible.builtin.command:
+    argv:
+      - mkswap
+      - "{{ swap_device }}"
+  become: true
+  changed_when: true
+  ignore_errors: true
+
+- name: "Activate swap on {{ swap_device }}"
+  ansible.builtin.command:
+    argv:
+      - swapon
+      - "{{ swap_device }}"
+  become: true
+  changed_when: true
+  ignore_errors: true
+  when:
+    - partitions_activate_swap
