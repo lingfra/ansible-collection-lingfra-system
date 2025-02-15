@@ -22,7 +22,7 @@ comments on individual modules.
 - Customizable path to `mkinitcpio.conf` with the variable
 [`mkinitcpio_conf_path`](#mkinitcpio_conf_path).
 - Support for chrooted environment, see
-[`mkinitcpio_chroot_dir`](#mkinitcpio_chroot_dir).
+[`mkinitcpio_chroot_path`](#mkinitcpio_chroot_path).
 - Build the initramfs.
   - Restores previous configuration and rebuilds in case of failure.
 - Optionally import
@@ -64,7 +64,7 @@ Type: `bool`, Default: `True`.
 
 Whether initramfs should be build or not.
 
-#### `mkinitcpio_chroot_dir`
+#### `mkinitcpio_chroot_path`
 
 Type: `str`, optional.
 
