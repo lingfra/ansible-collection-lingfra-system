@@ -97,7 +97,7 @@
       ansible.builtin.copy:
         remote_src: true
         src: "{{ mkinitcpio_conf_backup_file }}"
-        dest: "{{ mkinitcpio_conf_path }}"
+        dest: "{{ mkinitcpio_conf_path | lingfra.system.chrooted_path(mkinitcpio_chroot_path | default(none)) }}"
         owner: root
         group: root
         mode: "0644"
