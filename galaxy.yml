@@ -13,13 +13,16 @@ documentation: https://github.com/lingfra/ansible-collection-lingfra-system
 tags:
   - infrastructure
   - linux
-dependencies: {}
+dependencies:
+  ansible.posix: ">=2.0.0"
+  community.general: ">=10.0.0"
 build_ignore:
   - "**/*.ansible"
   - "**/.gitignore"
   - "*.tar.gz"
   - ".aar_doc"
   - ".aar_doc.yml"
+  - ".ansible-lint"
   - ".ansible"
   - ".git"
   - ".gitignore"

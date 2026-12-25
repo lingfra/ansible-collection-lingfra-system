@@ -7,7 +7,7 @@
   become: true
   changed_when: true
 
-- name: Populare pacman archlinux keyring
+- name: Populate pacman archlinux keyring
   ansible.builtin.command:
     cmd: pacman-key archlinux --populate
   become: true

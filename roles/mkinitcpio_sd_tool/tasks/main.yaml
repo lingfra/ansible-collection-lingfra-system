@@ -76,21 +76,10 @@
 
 - name: "Set fact mkinitcpio_sd_tool_changed"
   ansible.builtin.set_fact:
-    mkinitcpio_sd_tool_changed: true
-  loop:
-    - label: authorized_key_result
-      result: "{{ mkinitcpio_sd_tool_authorized_key_result }}"
-    - label: crypttab_result
-      result: "{{ mkinitcpio_sd_tool_crypttab_result }}"
-    - label: fstab_result
-      result: "{{ mkinitcpio_sd_tool_fstab_result }}"
-    - label: systemd_result
-      result: "{{ mkinitcpio_sd_tool_systemd_result }}"
-  loop_control:
-    loop_var: task
-    label: "{{ task.label }}"
-  when:
-    - task.result.changed
+    mkinitcpio_sd_tool_changed: "{{ mkinitcpio_sd_tool_authorized_key_result.changed
+      or mkinitcpio_sd_tool_crypttab_result.changed
+      or mkinitcpio_sd_tool_fstab_result.changed
+      or mkinitcpio_sd_tool_systemd_result.changed }}"
   tags:
     - mkinitcpio_sd_tool
     - return
@@ -102,7 +91,6 @@
     mkinitcpio_sd_tool_authorized_key_result: null
     mkinitcpio_sd_tool_crypttab_result: null
     mkinitcpio_sd_tool_fstab_result: null
-    mkinitcpio_sd_tool_systemd_chroot_result: null
     mkinitcpio_sd_tool_systemd_result: null
   tags:
     - clean-up
