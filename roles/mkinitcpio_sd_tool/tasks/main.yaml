@@ -91,7 +91,6 @@
     mkinitcpio_sd_tool_authorized_key_result: null
     mkinitcpio_sd_tool_crypttab_result: null
     mkinitcpio_sd_tool_fstab_result: null
-    mkinitcpio_sd_tool_systemd_chroot_result: null
     mkinitcpio_sd_tool_systemd_result: null
   tags:
     - clean-up
