@@ -5,15 +5,17 @@
   ansible.builtin.debug:
     msg: |
       - pkgs_present__host: {{ pkgs_present__host }}
-      - pkgs_present__global['{{ ansible_facts['distribution'] ~ ansible_facts['distribution_major_version'] }}']: {{ pkgs_present__global[ansible_facts['distribution'] ~ ansible_facts['distribution_major_version']] | default([]) }}
+      - pkgs_present__global['{{ pkgs_distribution_version }}']: {{ pkgs_present__global[pkgs_distribution_version] | default([]) }}
       - pkgs_present__global['{{ ansible_facts['distribution'] }}']: {{ pkgs_present__global[ansible_facts['distribution']] | default([]) }}
       - pkgs_present__global['all']: {{ pkgs_present__global['all'] | default([]) }}
 
       - pkgs_absent__host: {{ pkgs_absent__host }}
-      - pkgs_absent__global['{{ ansible_facts['distribution'] ~ ansible_facts['distribution_major_version'] }}']: {{ pkgs_absent__global[ansible_facts['distribution'] ~ ansible_facts['distribution_major_version']] | default([]) }}
+      - pkgs_absent__global['{{ pkgs_distribution_version }}']: {{ pkgs_absent__global[pkgs_distribution_version] | default([]) }}
       - pkgs_absent__global['{{ ansible_facts['distribution'] }}']: {{ pkgs_absent__global[ansible_facts['distribution']] | default([]) }}
       - pkgs_absent__global['all']: {{ pkgs_absent__global['all'] | default([]) }}
     verbosity: 2
+  vars:
+    pkgs_distribution_version: "{{ ansible_facts['distribution'] ~ ansible_facts['distribution_major_version'] }}"
 
 - name: "Print merged present and absent package lists"
   ansible.builtin.debug:
