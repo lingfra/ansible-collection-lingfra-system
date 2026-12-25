@@ -27,6 +27,9 @@ initramfs even if nothing changed.
 `mkinitcpio_chroot_path`.
 - **Breaking:** Role `mkinitcpio_sd_tool`: Rename variable
 `mkinitcpio_sd_tool_chroot_dir` to `mkinitcpio_sd_tool_chroot_path`.
+- Reference Ansible facts through `ansible_facts` in all playbooks, roles and the
+documentation. The variables with the `ansible_` prefix are deprecated and will
+be removed in ansible-core 2.24.
 
 ### Fixed
 
