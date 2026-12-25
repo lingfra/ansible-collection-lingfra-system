@@ -26,8 +26,6 @@
 
 - name: Populate service facts
   ansible.builtin.service_facts:
-  when:
-    - pacman_reflector
 
 - name: Manage reflector.timer unit
   ansible.builtin.systemd:
