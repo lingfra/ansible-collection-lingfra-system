@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Role `mkinitcpio`: Add option `mkinitcpio_force_build` to rebuild the
+initramfs even if nothing changed.
+- Documentation for the filters `arch_chroot_argv` and `chrooted_path`, which
+`ansible-doc` and Ansible Galaxy can parse.
+
+### Changed
+
+- **Breaking:** Rename filter `lingfra.system.path_under_chroot` to
+`lingfra.system.chrooted_path`. Its behaviour changes as well:
+  - With a chroot set, a relative input path raises an error. Before, it was
+  joined to the chroot path.
+  - It always returns a string. Before, it returned a `Path` object when a chroot
+  was set.
+  - An empty input path returns `None`.
+- **Breaking:** Role `mkinitcpio`: Rename variable `mkinitcpio_chroot_dir` to
+`mkinitcpio_chroot_path`.
+- **Breaking:** Role `mkinitcpio_sd_tool`: Rename variable
+`mkinitcpio_sd_tool_chroot_dir` to `mkinitcpio_sd_tool_chroot_path`.
+
+### Fixed
+
+- Role `mkinitcpio`: Restore `mkinitcpio.conf` inside the chroot if building the
+initramfs fails. Before, the file of the running system was overwritten.
+- Role `mkinitcpio`: Remove the backup of `mkinitcpio.conf` after a failed build
+as well.
+
 ## [0.1.0]
 
 Initial release of collection. It is a loose mix of roles and playbooks useful
