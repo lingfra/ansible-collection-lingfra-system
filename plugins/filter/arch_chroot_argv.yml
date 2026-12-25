@@ -1,0 +1,41 @@
+---
+DOCUMENTATION:
+  name: arch_chroot_argv
+  author: Stella Kemmerling (@stella10x1)
+  version_added: "0.1.0"
+  short_description: Prepend arch-chroot to a command
+  positional: _input, chroot_path
+  description:
+    - Prepends C(arch-chroot) and the path of the chroot to a list of command arguments.
+    - If no chroot is given, the command is returned unchanged.
+    - This makes it possible to use the same task with and without a chroot.
+  options:
+    _input:
+      description: The command as a list of arguments.
+      type: list
+      elements: str
+      required: true
+    chroot_path:
+      description:
+        - The directory where the chroot is located.
+        - If it is V(none) or an empty string, the command is returned unchanged.
+        - If the variable for the chroot is optional, set its default to V(none), see the examples.
+      type: str
+      required: true
+  seealso:
+    - plugin: lingfra.system.chrooted_path
+      plugin_type: filter
+
+EXAMPLES: |
+  # If foo_chroot_path == '/mnt', the result is ['arch-chroot', '/mnt', 'mkinitcpio', '-P'].
+  # If foo_chroot_path is not defined, the result is ['mkinitcpio', '-P'].
+  - name: Build the initramfs
+    ansible.builtin.command:
+      argv: "{{ ['mkinitcpio', '-P'] | lingfra.system.arch_chroot_argv(foo_chroot_path | default(none)) }}"
+    changed_when: true
+
+RETURN:
+  _value:
+    description: The list of arguments, with C(arch-chroot) and the path prepended if a chroot is given.
+    type: list
+    elements: str

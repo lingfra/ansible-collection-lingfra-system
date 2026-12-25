@@ -1,0 +1,44 @@
+---
+DOCUMENTATION:
+  name: chrooted_path
+  author: Stella Kemmerling (@stella10x1)
+  version_added: "0.2.0"
+  short_description: Prepend the path of a chroot to a path
+  positional: _input, chroot_path
+  description:
+    - Returns the location of a path inside a chroot, as seen from outside of the chroot.
+    - If no chroot is given, the input path is returned.
+    - This makes it possible to use the same task with and without a chroot.
+  options:
+    _input:
+      description:
+        - The path inside the chroot.
+        - It must be absolute if O(chroot_path) is set, otherwise the filter fails.
+      type: str
+      required: true
+    chroot_path:
+      description:
+        - The directory where the chroot is located.
+        - If it is V(none) or an empty string, the input path is not prefixed.
+        - If the variable for the chroot is optional, set its default to V(none), see the examples.
+      type: str
+      required: true
+  seealso:
+    - plugin: lingfra.system.arch_chroot_argv
+      plugin_type: filter
+
+EXAMPLES: |
+  # If foo_chroot_path == '/mnt', the result is '/mnt/etc/foo.conf'.
+  # If foo_chroot_path is not defined, the result is '/etc/foo.conf'.
+  - name: Template foo.conf
+    ansible.builtin.template:
+      src: foo.conf.j2
+      dest: "{{ '/etc/foo.conf' | lingfra.system.chrooted_path(foo_chroot_path | default(none)) }}"
+      mode: "0644"
+
+RETURN:
+  _value:
+    description:
+      - The path with the chroot prepended, or the input path if no chroot is given.
+      - It is V(none) if the input path is an empty string.
+    type: str
