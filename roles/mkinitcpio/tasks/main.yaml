@@ -59,11 +59,11 @@
   tags:
     - configuration
     - mkinitcpio
-  register: template_mkinitcpio_result
+  register: mkinitcpio_template_result
 
 - name: "Set fact mkinitcpio_conf_backup_file"
   ansible.builtin.set_fact:
-    mkinitcpio_conf_backup_file: "{{ template_mkinitcpio_result.backup_file | default(none) }}"
+    mkinitcpio_conf_backup_file: "{{ mkinitcpio_template_result.backup_file | default(none) }}"
 
 # ---------- Building ----------
 
@@ -82,7 +82,7 @@
             - mkinitcpio
       when:
         - mkinitcpio_build_initramfs
-        - template_mkinitcpio_result.changed or
+        - mkinitcpio_template_result.changed or
           (mkinitcpio_sd_tool_changed | default(false)) or
           mkinitcpio_force_build
 
@@ -129,7 +129,7 @@
   ansible.builtin.set_fact:
     mkinitcpio_built_result: null
     mkinitcpio_conf_backup_file: null
-    template_mkinitcpio_result: null
+    mkinitcpio_template_result: null
   tags:
     - clean-up
     - mkinitcpio

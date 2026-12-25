@@ -6,7 +6,7 @@
 Name={{ device.device }}
 
 [Network]
-{% for vlan in device_vlan_list_accumulated %}
+{% for vlan in sd_network_device_vlan_list_accumulated %}
 VLAN={{ vlan.device_vlan }}
 {% endfor %}
 
