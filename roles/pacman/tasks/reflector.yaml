@@ -40,6 +40,7 @@
   ansible.builtin.systemd:
     name: reflector.service
     state: started
+  become: true
   when:
     - pacman_upgrade_system
     - pacman_reflector
