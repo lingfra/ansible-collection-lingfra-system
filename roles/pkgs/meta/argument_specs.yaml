@@ -12,7 +12,7 @@ argument_specs:
       - "It is recommended to set this variable in `host_vars` only."
       - "The second scope is `pkgs_present__global`."
       - "This is a dictionary of lists."
-      - "The possible keys are a set of the possible combinations of the following Jinja2 expressions based on the Ansible facts `{{ ansible_distribution ~ ansible_distribution_major_version}}`, `{{ ansible_distribution }}` and the special key `all`."
+      - "The possible keys are a set of the possible combinations of the following Jinja2 expressions based on the Ansible facts `{{ ansible_facts['distribution'] ~ ansible_facts['distribution_major_version'] }}`, `{{ ansible_facts['distribution'] }}` and the special key `all`."
       - "All lists matching keys from the `pkgs_present__global` for the hosts are merged with `pkgs_present__host` to one list `pkgs_present`."
       - "The same applies to the `pkgs_absent` variables, see [`vars/main.yaml`](./vars/main.yaml)."
       - ""
