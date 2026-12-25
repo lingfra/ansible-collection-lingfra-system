@@ -40,7 +40,7 @@
   ansible.builtin.import_role:
     name: lingfra.system.mkinitcpio_sd_tool
   vars:
-    mkinitcpio_sd_tool_chroot_dir: "{{ mkinitcpio_chroot_dir | default('') }}"
+    mkinitcpio_sd_tool_chroot_path: "{{ mkinitcpio_chroot_path | default('') }}"
   when:
     mkinitcpio_sd_tool_enable
 
@@ -49,7 +49,7 @@
 - name: "Template mkinitcpio.conf"
   ansible.builtin.template:
     src: mkinitcpio.conf.j2
-    dest: "{{ mkinitcpio_conf_path | lingfra.system.path_under_chroot(mkinitcpio_chroot_dir | default(none)) }}"
+    dest: "{{ mkinitcpio_conf_path | lingfra.system.chrooted_path(mkinitcpio_chroot_path | default(none)) }}"
     owner: root
     group: root
     mode: "0644"
@@ -72,10 +72,6 @@
     - build
     - mkinitcpio
 
-  when:
-    - mkinitcpio_build_initramfs
-    - template_mkinitcpio_result.changed or (mkinitcpio_sd_tool_changed | default(false))
-
   block:
     - name: "Include tasks build_initramfs"
       ansible.builtin.include_tasks:
@@ -84,6 +80,11 @@
           tags:
             - build
             - mkinitcpio
+      when:
+        - mkinitcpio_build_initramfs
+        - template_mkinitcpio_result.changed or
+          (mkinitcpio_sd_tool_changed | default(false)) or
+          mkinitcpio_force_build
 
   rescue:
     - name: "Fail if no backup file is found"
@@ -96,7 +97,7 @@
       ansible.builtin.copy:
         remote_src: true
         src: "{{ mkinitcpio_conf_backup_file }}"
-        dest: "{{ mkinitcpio_conf_path }}"
+        dest: "{{ mkinitcpio_conf_path | lingfra.system.chrooted_path(mkinitcpio_chroot_path | default(none)) }}"
         owner: root
         group: root
         mode: "0644"
@@ -110,18 +111,19 @@
             - build
             - mkinitcpio
 
-# ---------- Clean-Up ----------
+  always:
+    - name: "Remove mkinitcpio.conf backup file"
+      ansible.builtin.file:
+        path: "{{ mkinitcpio_conf_backup_file }}"
+        state: absent
+      become: true
+      tags:
+        - clean-up
+        - mkinitcpio
+      when:
+        - mkinitcpio_conf_backup_file is not none
 
-- name: "Remove mkinitcpio.conf backup file"
-  ansible.builtin.file:
-    path: "{{ mkinitcpio_conf_backup_file }}"
-    state: absent
-  become: true
-  tags:
-    - clean-up
-    - mkinitcpio
-  when:
-    - mkinitcpio_conf_backup_file
+# ---------- Clean-Up ----------
 
 - name: "Nullify runtime variables for mkinitcpio"
   ansible.builtin.set_fact:

@@ -28,7 +28,7 @@ See also <https://wiki.archlinux.org/title/Dm-crypt/System_configuration#Timeout
 
 ### Options for `main`
 
-#### `mkinitcpio_sd_tool_chroot_dir`
+#### `mkinitcpio_sd_tool_chroot_path`
 
 Type: `str`, optional.
 
