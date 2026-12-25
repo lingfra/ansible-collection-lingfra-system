@@ -43,6 +43,11 @@ nothing changed. Before, it kept the value of an earlier run of the role in the
 same playbook run.
 - Resolve the findings of `ansible-lint`, except for long lines in the
 documentation.
+- Role `pacman`: Stop and disable `reflector.timer` after changing
+`pacman_reflector` to `false`.
+- Role `pacman`: Start `reflector.service` with `become`.
+- Add the missing dependencies `ansible.posix` and `community.general` to the
+collection.
 
 ## [0.1.0]
 
