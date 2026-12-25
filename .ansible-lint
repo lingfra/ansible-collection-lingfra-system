@@ -1,0 +1,5 @@
+---
+# The playbook pacman_key_reinit has no default for target on purpose, because it
+# deletes the pacman keyring. The syntax check needs a value nevertheless.
+extra_vars:
+  target: localhost

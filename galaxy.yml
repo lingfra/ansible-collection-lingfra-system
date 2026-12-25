@@ -20,6 +20,7 @@ build_ignore:
   - "*.tar.gz"
   - ".aar_doc"
   - ".aar_doc.yml"
+  - ".ansible-lint"
   - ".ansible"
   - ".git"
   - ".gitignore"
