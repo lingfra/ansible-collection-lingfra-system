@@ -121,13 +121,11 @@ Type: list of dicts of `openssh_server_drop_in_files` [options](#options-for-mai
 
 List of drop-in files.
 
-#### `openssh_server_host_key_types`
+#### `openssh_server_host_keys`
 
-Type: list of `str`, Default: `['ed25519']`.
+Type: list of dicts of `openssh_server_host_keys` [options](#options-for-main--openssh_server_host_keys), Default: `[{'type': 'ecdsa', 'bits': 384}]`.
 
-List of host key types to generate and use. Removing a type stops `sshd` from using the key, but does not delete the key files.
-
-_Choices:_ `ecdsa`, `ed25519`, `rsa`
+List of host keys to generate and use. Existing keys are kept. Removing a key from the list stops `sshd` from using it, but does not delete the key files. When changing the keys of an existing host, keep the old key in the list for some time, e. g. `type: ed25519`. OpenSSH clients then usually learn the new key on their own, see `UpdateHostKeys` in **ssh_config(5)**. Otherwise, clients get a warning about a changed host key. At least one key needs to match [`openssh_server_conf_host_key_algorithms`](#openssh_server_conf_host_key_algorithms), if set.
 
 #### `openssh_server_host_key_reset`
 
@@ -168,6 +166,18 @@ Whether the OpenSSH systemd service should be (re-)started or not. This option h
   Whether the file should be present or not.
 
   _Choices:_ `absent`, `present`
+
+### Options for `main` > `openssh_server_host_keys`
+
+- **`type`** (Type: `str`, **required**).
+
+  Type of the host key. `mldsa44-ed25519` is a hybrid post-quantum key and requires OpenSSH 10.6 or newer.
+
+  _Choices:_ `ecdsa`, `ed25519`, `mldsa44-ed25519`, `rsa`
+
+- `bits` (Type: `int`, optional).
+
+  Number of bits, 256, 384 or 521 for `ecdsa` and at least 1024 for `rsa`. The other types have a fixed length. If specified, it is part of the file name, e. g. `/etc/ssh/ssh_host_ecdsa_384_key`. Otherwise, the default length of `ssh-keygen` and the default file name are used, e. g. `/etc/ssh/ssh_host_ecdsa_key`. Many distributions already create a key with this name, so its length can differ. `ssh-keysign` (host-based authentication) and `ssh-keygen -r` without `-f` (SSHFP records) only look for the default file names. Therefore, they do not find keys with a specified number of bits.
 
 ### Examples for `main`
 
