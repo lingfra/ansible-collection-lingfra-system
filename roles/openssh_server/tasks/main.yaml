@@ -30,22 +30,27 @@
 
 # ---------- SSH Host Keys ----------
 
+- name: "Find host keys to reset"
+  ansible.builtin.find:
+    paths: "{{ '/etc/ssh' | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+    patterns:
+      - "ssh_host_*_key"
+      - "ssh_host_*_key.pub"
+    file_type: any
+  become: true
+  register: openssh_server_existing_host_keys
+  when:
+    - openssh_server_host_key_reset
+
 - name: "Reset host keys"
   ansible.builtin.file:
-    path: "{{ host_key_path | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+    path: "{{ host_key.path }}"
     state: absent
   become: true
-  loop:
-    - ecdsa_key
-    - ecdsa_key.pub
-    - ed25519_key
-    - ed25519_key.pub
-    - rsa_key
-    - rsa_key.pub
+  loop: "{{ openssh_server_existing_host_keys.files | default([]) }}"
   loop_control:
     loop_var: host_key
-  vars:
-    host_key_path: "{{ '/etc/ssh/ssh_host_' ~ host_key }}"
+    label: "{{ host_key.path }}"
   register: openssh_server_reset_host_keys
   notify:
     - Restart openssh server
