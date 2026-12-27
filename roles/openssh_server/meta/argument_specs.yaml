@@ -41,10 +41,13 @@ argument_specs:
           name: lingfra.system.openssh_server
         vars:
           # Hardening cryptography
-          # Source: https://www.sshaudit.com/hardening_guides.html (2025)
+          # Source: https://www.sshaudit.com/hardening_guides.html (2025), extended by ECDSA with P-384
+          # With OpenSSH 10.6 or newer you can add ssh-mldsa44-ed25519 to the lists containing ssh-ed25519.
+          # Older versions do not start if a list contains an unknown algorithm.
           openssh_server_conf_ca_signature_algorithms:
             - sk-ssh-ed25519@openssh.com
             - ssh-ed25519
+            - ecdsa-sha2-nistp384
             - rsa-sha2-512
             - rsa-sha2-256
 
@@ -58,20 +61,24 @@ argument_specs:
           openssh_server_conf_hostbased_accepted_algorithms:
             - sk-ssh-ed25519-cert-v01@openssh.com
             - ssh-ed25519-cert-v01@openssh.com
+            - ecdsa-sha2-nistp384-cert-v01@openssh.com
             - rsa-sha2-512-cert-v01@openssh.com
             - rsa-sha2-256-cert-v01@openssh.com
             - sk-ssh-ed25519@openssh.com
             - ssh-ed25519
+            - ecdsa-sha2-nistp384
             - rsa-sha2-512
             - rsa-sha2-256
 
           openssh_server_conf_host_key_algorithms:
             - sk-ssh-ed25519-cert-v01@openssh.com
             - ssh-ed25519-cert-v01@openssh.com
+            - ecdsa-sha2-nistp384-cert-v01@openssh.com
             - rsa-sha2-512-cert-v01@openssh.com
             - rsa-sha2-256-cert-v01@openssh.com
             - sk-ssh-ed25519@openssh.com
             - ssh-ed25519
+            - ecdsa-sha2-nistp384
             - rsa-sha2-512
             - rsa-sha2-256
 
@@ -91,10 +98,12 @@ argument_specs:
           openssh_server_conf_pubkey_accepted_algorithms:
             - sk-ssh-ed25519-cert-v01@openssh.com
             - ssh-ed25519-cert-v01@openssh.com
+            - ecdsa-sha2-nistp384-cert-v01@openssh.com
             - rsa-sha2-512-cert-v01@openssh.com
             - rsa-sha2-256-cert-v01@openssh.com
             - sk-ssh-ed25519@openssh.com
             - ssh-ed25519
+            - ecdsa-sha2-nistp384
             - rsa-sha2-512
             - rsa-sha2-256
       ```
