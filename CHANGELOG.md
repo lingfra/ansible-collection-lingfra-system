@@ -14,6 +14,9 @@ initramfs even if nothing changed.
 - Documentation for the filters `arch_chroot_argv` and `chrooted_path`, which
 `ansible-doc` and Ansible Galaxy can parse.
 - Configuration for `ansible-lint`.
+- Role `openssh_server`: Installs and configures the OpenSSH server, its drop-in
+files and host keys.
+- Playbook `openssh_server` to run the role of the same name.
 
 ### Changed
 

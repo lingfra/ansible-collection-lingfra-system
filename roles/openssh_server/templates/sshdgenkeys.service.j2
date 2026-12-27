@@ -1,0 +1,22 @@
+{{ ansible_managed | ansible.builtin.comment }}
+
+[Unit]
+Description=Generate SSH Host Keys
+Before=ssh.service sshd.service
+{% for host_key_type in openssh_server_host_key_types %}
+Before=sshd-keygen@{{ host_key_type }}.service
+{% endfor %}
+{% for host_key_type in openssh_server_host_key_types %}
+ConditionPathExists=|!/etc/ssh/ssh_host_{{ host_key_type }}_key
+ConditionPathExists=|!/etc/ssh/ssh_host_{{ host_key_type }}_key.pub
+{% endfor %}
+
+[Service]
+{% for host_key_type in openssh_server_host_key_types %}
+ExecStart=/bin/sh -c 'test -f /etc/ssh/ssh_host_{{ host_key_type }}_key || exec /usr/bin/ssh-keygen -t {{ host_key_type }} -f /etc/ssh/ssh_host_{{ host_key_type }}_key -N ""'
+{% endfor %}
+Type=oneshot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

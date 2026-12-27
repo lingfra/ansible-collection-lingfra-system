@@ -1,0 +1,15 @@
+---
+# vars file for lingfra.system.openssh_server
+
+# Defaults of the OpenSSH upstream project, used for all distributions without
+# their own vars file.
+#
+# Paths: https://github.com/openssh/openssh-portable/blob/master/pathnames.h
+# Package name: contrib/redhat/openssh.spec
+# Service name: Upstream has no systemd unit, but its init script is called sshd
+
+openssh_server_binary_path: /usr/sbin/sshd
+openssh_server_pkg_names:
+  - openssh-server
+openssh_server_sftp_path: /usr/libexec/sftp-server
+openssh_server_systemd_service_name: sshd.service

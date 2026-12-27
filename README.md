@@ -13,6 +13,7 @@ systems.
 the initramfs.
 - [mkinitcpio_sd_tool](./roles/mkinitcpio_sd_tool/README.md): Installs and
 configures mkinitcpio-systemd-tool for remote root device decryption over SSH.
+- [openssh_server](./roles/openssh_server/README.md): Configures OpenSSH server.
 - [pacman](./roles/pacman/README.md): Configures the Pacman package manager and
 its mirrors.
 - [pkgs](./roles/pkgs/README.md): Install and remove system packages.
@@ -26,6 +27,7 @@ create VLANs and bridge devives.
 [provision](./playbooks/provision.yaml) playbook this performs basic provisioning tasks, but
 also performs some non-idempotent tasks that are sometimes required on fresh hosts.
 - [mkinitcpio](./playbooks/mkinitcpio.yaml)
+- [openssh_server](./playbooks/openssh_server.yaml)
 - [pacman_key_reinit](./playbooks/pacman_key_reinit.yaml): This playbook
 re-initializes the pacman trust database by deleting, re-initializing and
 populating it. This is a shortcut to a task file from the
