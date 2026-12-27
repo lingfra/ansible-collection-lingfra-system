@@ -19,11 +19,13 @@ Type: `str`, optional.
 
 If specified, all actions of this role are executed in the chroot directory. Please note that some features do not work in a chroot.
 
-#### `openssh_server_conf_enable_drop_ins`
+#### `openssh_server_conf_drop_ins`
 
-Type: `bool`, Default: `True`.
+Type: `str`, Default: `start`.
 
-Whether or not to load drop in files.
+Where to include the drop-in files from `/etc/ssh/sshd_config.d` in the `sshd_config`. For most options, `sshd` uses the first value it reads. With `start`, the drop-in files take precedence over the variables of this role, which is how most distributions ship their `sshd_config`. With `end`, the variables of this role take precedence over the drop-in files. With `disable`, the drop-in files are not loaded. Please note that `start` also applies to drop-in files which are not managed by this role. For example, a file from cloud-init with `PasswordAuthentication yes` enables password logins, even if [`openssh_server_conf_password_authentication`](#openssh_server_conf_password_authentication) is `false`.
+
+_Choices:_ `start`, `end`, `disable`
 
 #### `openssh_server_conf_enable_sftp`
 

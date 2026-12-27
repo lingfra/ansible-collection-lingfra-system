@@ -10,6 +10,12 @@
 #
 ################################################################################
 
+{% if openssh_server_conf_drop_ins == 'start' %}
+# Load drop-in files. sshd uses the first value it reads for most options, so
+# the drop-in files take precedence over the options below.
+Include /etc/ssh/sshd_config.d/*.conf
+
+{% endif %}
 # Network settings
 {% if (openssh_server_conf_listen_address_list is defined) and (openssh_server_conf_listen_address_list | length > 0) %}
 {% for address in openssh_server_conf_listen_address_list %}
@@ -69,7 +75,8 @@ AcceptEnv LANG LC_*
 Subsystem sftp {{ openssh_server_sftp_path }}
 {% endif %}
 
-{% if openssh_server_conf_enable_drop_ins %}
-# Load drop in files
+{% if openssh_server_conf_drop_ins == 'end' %}
+# Load drop-in files. sshd uses the first value it reads for most options, so
+# the options above take precedence over the drop-in files.
 Include /etc/ssh/sshd_config.d/*.conf
 {% endif %}

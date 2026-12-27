@@ -98,7 +98,7 @@
 - name: "Copy drop-in configurations"
   ansible.builtin.copy:
     content: "{{ drop_in_file.content | default('') }}"
-    dest: "{{ ([openssh_server_sshd_config_d_path, drop_in_file.name ~ '.conf'] | path_join) | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+    dest: "{{ drop_in_path | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
     owner: root
     group: root
     mode: "0644"
@@ -115,12 +115,14 @@
   tags:
     - configuration
     - openssh_server
+  vars:
+    drop_in_path: "{{ [openssh_server_sshd_config_d_path, drop_in_file.name ~ '.conf'] | path_join }}"
   when:
     - drop_in_file.state | default('present') == 'present'
 
 - name: "Remove drop-in files"
   ansible.builtin.file:
-    path: "{{ ([openssh_server_sshd_config_d_path, drop_in_file.name ~ '.conf'] | path_join) | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+    path: "{{ drop_in_path | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
     state: absent
   become: true
   diff: true
@@ -133,6 +135,8 @@
   tags:
     - configuration
     - openssh_server
+  vars:
+    drop_in_path: "{{ [openssh_server_sshd_config_d_path, drop_in_file.name ~ '.conf'] | path_join }}"
   when:
     - drop_in_file.state | default('present') == 'absent'
 
