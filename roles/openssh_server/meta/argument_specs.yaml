@@ -238,14 +238,17 @@ argument_specs:
           - "ecdsa"
           - "ed25519"
           - "rsa"
-        # description:
-          # - "Detailed explanation of what this option does."
+        description:
+          - "List of host key types to generate and use."
+          - "Removing a type stops `sshd` from using the key, but does not delete the key files."
       openssh_server_host_key_reset:
         type: "bool"
         default: false
         description:
           - "Setting this to true will delete all host keys."
           - "Use with care!"
+          - "As long as this is `true`, every run of the role creates new host keys and clients get a warning about the changed keys."
+          - "Therefore, only use it for building images or once with `--extra-vars`."
       openssh_server_install:
         type: "bool"
         default: true

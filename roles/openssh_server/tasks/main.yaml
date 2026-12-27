@@ -46,6 +46,9 @@
     loop_var: host_key
   vars:
     host_key_path: "{{ '/etc/ssh/ssh_host_' ~ host_key }}"
+  register: openssh_server_reset_host_keys
+  notify:
+    - Restart openssh server
   when:
     - openssh_server_host_key_reset
 
@@ -68,11 +71,16 @@
     name: sshdgenkeys.service
     enabled: true
     # The unit uses RemainAfterExit, so started has no effect if it already ran
-    state: "{{ 'restarted' if openssh_server_template_sshdgenkeys.changed else omit }}"
+    state: "{{ 'restarted' if openssh_server_generate_host_keys else omit }}"
   become: true
   tags:
     - configuration
     - openssh_server
+  vars:
+    # The reset task has no tags, so its result is undefined if tags are selected
+    openssh_server_generate_host_keys: >-
+      {{ openssh_server_template_sshdgenkeys.changed
+      or (openssh_server_reset_host_keys.changed | default(false)) }}
   when:
     - openssh_server_chroot_path is not defined
 

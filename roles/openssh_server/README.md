@@ -125,13 +125,15 @@ List of drop-in files.
 
 Type: list of `str`, Default: `['ed25519']`.
 
+List of host key types to generate and use. Removing a type stops `sshd` from using the key, but does not delete the key files.
+
 _Choices:_ `ecdsa`, `ed25519`, `rsa`
 
 #### `openssh_server_host_key_reset`
 
 Type: `bool`, Default: `False`.
 
-Setting this to true will delete all host keys. Use with care!
+Setting this to true will delete all host keys. Use with care! As long as this is `true`, every run of the role creates new host keys and clients get a warning about the changed keys. Therefore, only use it for building images or once with `--extra-vars`.
 
 #### `openssh_server_install`
 

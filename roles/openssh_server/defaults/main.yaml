@@ -23,10 +23,14 @@ openssh_server_conf_permit_empty_passwords: false
 openssh_server_conf_permit_root_login: false
 openssh_server_conf_pubkey_authentication: true
 openssh_server_conf_use_pam: true
+# List of host key types to generate and use.
+# Removing a type stops `sshd` from using the key, but does not delete the key files.
 openssh_server_host_key_types:
   - ed25519
 # Setting this to true will delete all host keys.
 # Use with care!
+# As long as this is `true`, every run of the role creates new host keys and clients get a warning about the changed keys.
+# Therefore, only use it for building images or once with `--extra-vars`.
 openssh_server_host_key_reset: false
 # Whether the OpenSSH system packages should be installed or not.
 openssh_server_install: true

@@ -2,6 +2,10 @@
 
 [Unit]
 Description=Generate SSH Host Keys
+Before=ssh.service sshd.service
+{% for host_key_type in openssh_server_host_key_types %}
+Before=sshd-keygen@{{ host_key_type }}.service
+{% endfor %}
 {% for host_key_type in openssh_server_host_key_types %}
 ConditionPathExists=|!/etc/ssh/ssh_host_{{ host_key_type }}_key
 ConditionPathExists=|!/etc/ssh/ssh_host_{{ host_key_type }}_key.pub
