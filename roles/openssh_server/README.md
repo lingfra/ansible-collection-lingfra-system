@@ -17,7 +17,7 @@ Running the role from this entrypoint installs and configures the OpenSSH server
 
 Type: `str`, optional.
 
-If specified, all actions of this role are executed in the chroot directory. Please note that some features do not work in a chroot. The configuration files are not validated in a chroot, so `sshd` reports mistakes in them at its first start.
+If specified, all actions of this role are executed in the chroot directory. Please note that some features do not work in a chroot. The configuration files are not validated in a chroot, so `sshd` reports mistakes in them at its first start. Paths, package names and service names are chosen by the distribution of the running system. Therefore, the chroot needs to contain the same distribution.
 
 #### `openssh_server_conf_drop_ins`
 
@@ -139,7 +139,7 @@ Setting this to true will delete all host keys. Use with care! As long as this i
 
 Type: `bool`, Default: `True`.
 
-Whether the OpenSSH system packages should be installed or not.
+Whether the OpenSSH system packages should be installed or not. The packages are always installed on the running system, even if [`openssh_server_chroot_path`](#openssh_server_chroot_path) is defined. Therefore, set this to `false` for a chroot and install the packages there before running this role.
 
 #### `openssh_server_systemd_service_enable`
 
@@ -194,7 +194,7 @@ Whether the OpenSSH systemd service should be (re-)started or not. This option h
     openssh_server_conf_permit_root_login: true
     # Deleting possible pre-generated host keys, so new keys will be generated at first start (important for images)
     openssh_server_host_key_reset: true
-    # The OpenSSH server package maybe is pre-installed and it could cause problems
+    # The package would be installed on the running system, so it needs to be already installed in the chroot
     openssh_server_install: false
 
 # Showing hardening

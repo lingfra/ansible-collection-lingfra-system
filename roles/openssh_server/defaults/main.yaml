@@ -33,6 +33,8 @@ openssh_server_host_key_types:
 # Therefore, only use it for building images or once with `--extra-vars`.
 openssh_server_host_key_reset: false
 # Whether the OpenSSH system packages should be installed or not.
+# The packages are always installed on the running system, even if [`openssh_server_chroot_path`](#openssh_server_chroot_path) is defined.
+# Therefore, set this to `false` for a chroot and install the packages there before running this role.
 openssh_server_install: true
 # Whether the OpenSSH systemd service should be enabled or not.
 # If the service is already running and this variable is set to `false` it disables the service.
