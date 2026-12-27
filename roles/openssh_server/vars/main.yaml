@@ -1,5 +1,8 @@
 ---
 # vars file for lingfra.system.openssh_server
 
+# Not used in a chroot. The sshd binary, the host keys and the drop-in files would
+# be the ones of the running system.
+openssh_server_validate_command: "{{ openssh_server_binary_path }} -t -f %s"
 openssh_server_sshd_config_path: /etc/ssh/sshd_config
 openssh_server_sshd_config_d_path: /etc/ssh/sshd_config.d

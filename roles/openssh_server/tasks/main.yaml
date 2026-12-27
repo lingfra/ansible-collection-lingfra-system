@@ -94,7 +94,7 @@
     group: root
     mode: "0644"
     backup: true
-    validate: "{{ openssh_server_binary_path }} -t -f %s"
+    validate: "{{ omit if openssh_server_chroot_path is defined else openssh_server_validate_command }}"
   become: true
   diff: true
   notify:
@@ -111,7 +111,7 @@
     group: root
     mode: "0644"
     backup: false
-    validate: "{{ openssh_server_binary_path }} -t -f %s"
+    validate: "{{ omit if openssh_server_chroot_path is defined else openssh_server_validate_command }}"
   become: true
   diff: true
   loop: "{{ openssh_server_drop_in_files | default([]) }}"
@@ -158,3 +158,29 @@
     - openssh_server
   when:
     - openssh_server_chroot_path is not defined
+
+- name: "Manage systemd units in the chroot"
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - "--root={{ openssh_server_chroot_path }}"
+      - "{{ 'enable' if unit.enabled else 'disable' }}"
+      - "{{ unit.name }}"
+  become: true
+  loop:
+    - name: sshdgenkeys.service
+      enabled: true
+    - name: "{{ openssh_server_systemd_service_name }}"
+      enabled: "{{ openssh_server_systemd_service_enable }}"
+  loop_control:
+    loop_var: unit
+    label: "{{ unit.name }}"
+  register: openssh_server_chroot_units
+  changed_when: >-
+    'Created symlink' in openssh_server_chroot_units.stderr
+    or 'Removed' in openssh_server_chroot_units.stderr
+  tags:
+    - configuration
+    - openssh_server
+  when:
+    - openssh_server_chroot_path is defined

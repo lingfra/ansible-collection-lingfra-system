@@ -17,7 +17,7 @@ Running the role from this entrypoint installs and configures the OpenSSH server
 
 Type: `str`, optional.
 
-If specified, all actions of this role are executed in the chroot directory. Please note that some features do not work in a chroot.
+If specified, all actions of this role are executed in the chroot directory. Please note that some features do not work in a chroot. The configuration files are not validated in a chroot, so `sshd` reports mistakes in them at its first start.
 
 #### `openssh_server_conf_drop_ins`
 
@@ -145,7 +145,7 @@ Whether the OpenSSH system packages should be installed or not.
 
 Type: `bool`, Default: `True`.
 
-Whether the OpenSSH systemd service should be enabled or not. If the service is already running and this variable is set to `false` it disables the service. This option has no effect if [`openssh_server_chroot_path`](#openssh_server_chroot_path) is defined.
+Whether the OpenSSH systemd service should be enabled or not. If the service is already running and this variable is set to `false` it disables the service.
 
 #### `openssh_server_systemd_service_restart`
 
