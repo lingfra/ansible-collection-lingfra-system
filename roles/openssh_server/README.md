@@ -171,9 +171,9 @@ Whether the OpenSSH systemd service should be (re-)started or not. This option h
 
 - **`type`** (Type: `str`, **required**).
 
-  Type of the host key. `mldsa44-ed25519` is a hybrid post-quantum key and requires OpenSSH 10.6 or newer.
+  Type of the host key. `mldsa44-ed25519` and `mldsa87-p384` are hybrid post-quantum keys. `mldsa44-ed25519` requires OpenSSH 10.6 or newer and `mldsa87-p384` requires a version newer than 10.6.
 
-  _Choices:_ `ecdsa`, `ed25519`, `mldsa44-ed25519`, `rsa`
+  _Choices:_ `ecdsa`, `ed25519`, `mldsa44-ed25519`, `mldsa87-p384`, `rsa`
 
 - `bits` (Type: `int`, optional).
 
@@ -215,6 +215,7 @@ Whether the OpenSSH systemd service should be (re-)started or not. This option h
     # Hardening cryptography
     # Source: https://www.sshaudit.com/hardening_guides.html (2025), extended by ECDSA with P-384
     # With OpenSSH 10.6 or newer you can add ssh-mldsa44-ed25519 to the lists containing ssh-ed25519.
+    # With a version newer than 10.6 you can also add ssh-mldsa87-p384.
     # Older versions do not start if a list contains an unknown algorithm.
     openssh_server_conf_ca_signature_algorithms:
       - sk-ssh-ed25519@openssh.com

@@ -64,36 +64,40 @@
       - "--null-data"
       - "--line-regexp"
       - "--fixed-strings"
-      - ssh-mldsa44-ed25519
+      - "ssh-{{ host_key_type }}"
       - "{{ '/usr/bin/ssh-keygen' | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
   check_mode: false
   changed_when: false
   # 1 means not found, which is handled by the next task. 2 means that OpenSSH is
   # not installed, for example in check mode.
   failed_when: false
+  loop: "{{ openssh_server_host_keys | map(attribute='type') | select('match', 'mldsa') | unique }}"
+  loop_control:
+    loop_var: host_key_type
   register: openssh_server_mldsa_support
   tags:
     - checks
     - configuration
     - openssh_server
-  when:
-    - "'mldsa44-ed25519' in openssh_server_host_keys | map(attribute='type')"
 
 - name: "Check that OpenSSH supports ML-DSA host keys"
   ansible.builtin.assert:
     that:
-      - openssh_server_mldsa_support.rc != 1
+      - mldsa_support.rc != 1
     fail_msg: >
       The installed version of OpenSSH does not support host keys of the type
-      mldsa44-ed25519! It requires OpenSSH 10.6 or newer. Remove the type from
-      openssh_server_host_keys.
+      {{ mldsa_support.host_key_type }}! mldsa44-ed25519 requires OpenSSH 10.6 or
+      newer and mldsa87-p384 requires a version newer than 10.6. Remove the type
+      from openssh_server_host_keys.
     quiet: true
+  loop: "{{ openssh_server_mldsa_support.results | default([]) }}"
+  loop_control:
+    loop_var: mldsa_support
+    label: "{{ mldsa_support.host_key_type }}"
   tags:
     - checks
     - configuration
     - openssh_server
-  when:
-    - openssh_server_mldsa_support is not skipped
 
 - name: "Find host keys to reset"
   ansible.builtin.find:
