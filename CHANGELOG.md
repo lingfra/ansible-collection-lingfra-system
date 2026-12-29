@@ -15,7 +15,9 @@ initramfs even if nothing changed.
 `ansible-doc` and Ansible Galaxy can parse.
 - Configuration for `ansible-lint`.
 - Role `openssh_server`: Installs and configures the OpenSSH server, its drop-in
-files and host keys.
+files and host keys. The host key is ECDSA with P-384 by default. Ed25519, RSA and
+the hybrid post-quantum types `mldsa44-ed25519` and `mldsa87-p384` are supported
+as well.
 - Playbook `openssh_server` to run the role of the same name.
 
 ### Changed

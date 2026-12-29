@@ -23,10 +23,16 @@ openssh_server_conf_permit_empty_passwords: false
 openssh_server_conf_permit_root_login: false
 openssh_server_conf_pubkey_authentication: true
 openssh_server_conf_use_pam: true
-# List of host key types to generate and use.
-# Removing a type stops `sshd` from using the key, but does not delete the key files.
-openssh_server_host_key_types:
-  - ed25519
+# List of host keys to generate and use.
+# Existing keys are kept.
+# Removing a key from the list stops `sshd` from using it, but does not delete the key files.
+# When changing the keys of an existing host, keep the old key in the list for some time, e. g. `type: ed25519`.
+# OpenSSH clients then usually learn the new key on their own, see `UpdateHostKeys` in **ssh_config(5)**.
+# Otherwise, clients get a warning about a changed host key.
+# At least one key needs to match [`openssh_server_conf_host_key_algorithms`](#openssh_server_conf_host_key_algorithms), if set.
+openssh_server_host_keys:
+  - type: ecdsa
+    bits: 384
 # Setting this to true will delete all host keys.
 # Use with care!
 # As long as this is `true`, every run of the role creates new host keys and clients get a warning about the changed keys.

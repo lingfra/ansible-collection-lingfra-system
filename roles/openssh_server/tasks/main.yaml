@@ -15,6 +15,28 @@
       paths:
         - "vars"
 
+# ---------- Checks ----------
+
+- name: "Check the number of bits of the host keys"
+  ansible.builtin.assert:
+    that:
+      - >
+        (not host_key.bits | default(none))
+        or (host_key.type == 'ecdsa' and host_key.bits | int in [256, 384, 521])
+        or (host_key.type == 'rsa' and host_key.bits | int >= 1024)
+    fail_msg: >
+      Invalid number of bits for the host key {{ host_key }}! Use 256, 384 or 521
+      for ecdsa and at least 1024 for rsa. The other types have a fixed length, so
+      omit bits for them.
+    quiet: true
+  loop: "{{ openssh_server_host_keys }}"
+  loop_control:
+    loop_var: host_key
+  tags:
+    - checks
+    - configuration
+    - openssh_server
+
 # ---------- Installation ----------
 
 - name: "Install OpenSSH package(s)"
@@ -30,22 +52,74 @@
 
 # ---------- SSH Host Keys ----------
 
+# This searches the binary for the null-terminated name of the algorithm. Running
+# OpenSSH instead does not work in a chroot without /dev, and the OpenSSH client,
+# which can list the algorithms, is not installed on every server.
+- name: "Search for ML-DSA support in OpenSSH"
+  ansible.builtin.command:
+    argv:
+      - grep
+      - "--quiet"
+      - "--text"
+      - "--null-data"
+      - "--line-regexp"
+      - "--fixed-strings"
+      - "ssh-{{ host_key_type }}"
+      - "{{ '/usr/bin/ssh-keygen' | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+  check_mode: false
+  changed_when: false
+  # 1 means not found, which is handled by the next task. 2 means that OpenSSH is
+  # not installed, for example in check mode.
+  failed_when: false
+  loop: "{{ openssh_server_host_keys | map(attribute='type') | select('match', 'mldsa') | unique }}"
+  loop_control:
+    loop_var: host_key_type
+  register: openssh_server_mldsa_support
+  tags:
+    - checks
+    - configuration
+    - openssh_server
+
+- name: "Check that OpenSSH supports ML-DSA host keys"
+  ansible.builtin.assert:
+    that:
+      - mldsa_support.rc != 1
+    fail_msg: >
+      The installed version of OpenSSH does not support host keys of the type
+      {{ mldsa_support.host_key_type }}! mldsa44-ed25519 requires OpenSSH 10.6 or
+      newer and mldsa87-p384 requires a version newer than 10.6. Remove the type
+      from openssh_server_host_keys.
+    quiet: true
+  loop: "{{ openssh_server_mldsa_support.results | default([]) }}"
+  loop_control:
+    loop_var: mldsa_support
+    label: "{{ mldsa_support.host_key_type }}"
+  tags:
+    - checks
+    - configuration
+    - openssh_server
+
+- name: "Find host keys to reset"
+  ansible.builtin.find:
+    paths: "{{ '/etc/ssh' | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+    patterns:
+      - "ssh_host_*_key"
+      - "ssh_host_*_key.pub"
+    file_type: any
+  become: true
+  register: openssh_server_existing_host_keys
+  when:
+    - openssh_server_host_key_reset
+
 - name: "Reset host keys"
   ansible.builtin.file:
-    path: "{{ host_key_path | lingfra.system.chrooted_path(openssh_server_chroot_path | default(none)) }}"
+    path: "{{ host_key.path }}"
     state: absent
   become: true
-  loop:
-    - ecdsa_key
-    - ecdsa_key.pub
-    - ed25519_key
-    - ed25519_key.pub
-    - rsa_key
-    - rsa_key.pub
+  loop: "{{ openssh_server_existing_host_keys.files | default([]) }}"
   loop_control:
     loop_var: host_key
-  vars:
-    host_key_path: "{{ '/etc/ssh/ssh_host_' ~ host_key }}"
+    label: "{{ host_key.path }}"
   register: openssh_server_reset_host_keys
   notify:
     - Restart openssh server

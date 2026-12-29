@@ -1,19 +1,21 @@
+{% from 'host_key_path.j2' import host_key_path %}
 {{ ansible_managed | ansible.builtin.comment }}
 
 [Unit]
 Description=Generate SSH Host Keys
 Before=ssh.service sshd.service
-{% for host_key_type in openssh_server_host_key_types %}
-Before=sshd-keygen@{{ host_key_type }}.service
+{# Fedora generates its default host keys with these units and would replace ours #}
+{% for host_key in openssh_server_host_keys if not host_key.bits | default(none) %}
+Before=sshd-keygen@{{ host_key.type }}.service
 {% endfor %}
-{% for host_key_type in openssh_server_host_key_types %}
-ConditionPathExists=|!/etc/ssh/ssh_host_{{ host_key_type }}_key
-ConditionPathExists=|!/etc/ssh/ssh_host_{{ host_key_type }}_key.pub
+{% for host_key in openssh_server_host_keys %}
+ConditionPathExists=|!{{ host_key_path(host_key) }}
+ConditionPathExists=|!{{ host_key_path(host_key) }}.pub
 {% endfor %}
 
 [Service]
-{% for host_key_type in openssh_server_host_key_types %}
-ExecStart=/bin/sh -c 'test -f /etc/ssh/ssh_host_{{ host_key_type }}_key || exec /usr/bin/ssh-keygen -t {{ host_key_type }} -f /etc/ssh/ssh_host_{{ host_key_type }}_key -N ""'
+{% for host_key in openssh_server_host_keys %}
+ExecStart=/bin/sh -c 'test -f {{ host_key_path(host_key) }} || exec /usr/bin/ssh-keygen -t {{ host_key.type }}{{ (' -b ' ~ host_key.bits) if host_key.bits | default(none) else '' }} -f {{ host_key_path(host_key) }} -N ""'
 {% endfor %}
 Type=oneshot
 RemainAfterExit=yes

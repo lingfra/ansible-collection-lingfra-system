@@ -1,0 +1,4 @@
+{# Path of a host key. OpenSSH uses underscores in the file names, but not in the types. #}
+{% macro host_key_path(host_key) -%}
+/etc/ssh/ssh_host_{{ host_key.type | replace('-', '_') }}{{ ('_' ~ host_key.bits) if host_key.bits | default(none) else '' }}_key
+{%- endmacro %}

@@ -1,3 +1,4 @@
+{% from 'host_key_path.j2' import host_key_path %}
 ################################################################################
 #
 # {{ ansible_managed }}
@@ -39,8 +40,8 @@ HostbasedAcceptedAlgorithms {{ openssh_server_conf_hostbased_accepted_algorithms
 {% if (openssh_server_conf_host_key_algorithms is defined) %}
 HostKeyAlgorithms {{ openssh_server_conf_host_key_algorithms | join(',') }}
 {% endif %}
-{% for key_type in openssh_server_host_key_types %}
-HostKey /etc/ssh/ssh_host_{{ key_type }}_key
+{% for host_key in openssh_server_host_keys %}
+HostKey {{ host_key_path(host_key) }}
 {% endfor %}
 {% if (openssh_server_conf_kex_algorithms is defined) %}
 KexAlgorithms {{ openssh_server_conf_kex_algorithms | join(',') }}
